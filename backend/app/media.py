@@ -19,6 +19,7 @@ from __future__ import annotations
 import os
 import re
 import secrets
+from io import BytesIO
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -31,6 +32,14 @@ POSTERS_SUBDIR = "events"
 # PSD». 5 МБ — это картинка 2000×2000 JPEG высокого качества.
 MAX_POSTER_BYTES = 5 * 1024 * 1024
 
+# HEIC пересохраняем в JPEG: этот формат отдаёт камера iPhone, а Chrome и
+# Firefox его не рисуют вообще — то есть принять файл «как есть» значит
+# положить на сайт картинку, которую у половины посетителей не видно.
+# Длинную сторону ужимаем до 2400 px: на карточке баннер шириной ~400,
+# в карточке события — до 1200, и 4032 px с телефона — это лишние мегабайты.
+HEIC_MAX_SIDE = 2400
+HEIC_JPEG_QUALITY = 88
+
 # Разрешённые форматы: то, что действительно нужно для афиши и что умеют все
 # браузеры. SVG не берём намеренно — в него встраивается скрипт, а файл
 # отдаётся с того же origin, что и сайт.
@@ -38,6 +47,22 @@ _SIGNATURES: tuple[tuple[bytes, str, str], ...] = (
     (b"\xff\xd8\xff", "jpg", "image/jpeg"),
     (b"\x89PNG\r\n\x1a\n", "png", "image/png"),
 )
+
+# HEIC/HEIF — это ISO BMFF: `....ftyp<brand>`. Бренды различаются кодеком
+# (heic/heix — HEVC, mif1/msf1 — HEIF общего вида); принимаем весь семейный
+# набор, декодер всё равно один.
+_HEIC_BRANDS = {
+    b"heic",
+    b"heix",
+    b"hevc",
+    b"hevx",
+    b"heim",
+    b"heis",
+    b"hevm",
+    b"hevs",
+    b"mif1",
+    b"msf1",
+}
 
 _MEDIA_TYPES = {
     "jpg": "image/jpeg",
@@ -72,7 +97,40 @@ def sniff_image(data: bytes) -> tuple[str, str] | None:
     # WebP: RIFF....WEBP — четыре байта размера между метками.
     if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "webp", "image/webp"
+    # HEIC/HEIF: `....ftyp<brand>`, бренд сравниваем без учёта регистра — в
+    # файлах встречается и `MIF1` в верхнем регистре.
+    if len(data) >= 12 and data[4:8] == b"ftyp" and data[8:12].lower() in _HEIC_BRANDS:
+        return "heic", "image/heic"
     return None
+
+
+def _heic_to_jpeg(data: bytes) -> bytes:
+    """Пересохраняет HEIC/HEIF в JPEG. Ошибки декодирования — 400, не 500."""
+    try:
+        import pillow_heif
+        from PIL import Image, ImageOps, UnidentifiedImageError
+    except ImportError:  # pragma: no cover - зависит от окружения
+        raise HTTPException(
+            status_code=400,
+            detail="HEIC пока не поддерживается — перешлите афишу в JPEG или PNG",
+        ) from None
+
+    pillow_heif.register_heif_opener()
+    try:
+        with Image.open(BytesIO(data)) as source:
+            # exif_transpose обязателен: iPhone пишет ориентацию в EXIF, а не
+            # поворачивает пиксели, и без него вертикальное фото ляжет боком.
+            image = ImageOps.exif_transpose(source)
+            image = image.convert("RGB")
+            image.thumbnail((HEIC_MAX_SIDE, HEIC_MAX_SIDE))
+            out = BytesIO()
+            image.save(out, format="JPEG", quality=HEIC_JPEG_QUALITY, optimize=True)
+            return out.getvalue()
+    except (UnidentifiedImageError, OSError, ValueError):
+        raise HTTPException(
+            status_code=400,
+            detail="Файл повреждён или это не картинка",
+        ) from None
 
 
 def save_poster(event_id: int, data: bytes) -> str:
@@ -81,9 +139,15 @@ def save_poster(event_id: int, data: bytes) -> str:
     if detected is None:
         raise HTTPException(
             status_code=400,
-            detail="Поддерживаются только JPEG, PNG и WebP",
+            detail="Поддерживаются только JPEG, PNG, WebP и HEIC",
         )
     ext, _mime = detected
+    if ext == "heic":
+        # Декодируем и пересохраняем: браузеры HEIC не показывают, а JPEG
+        # спокойно отдаётся и кэшируется. EXIF при этом теряется — для афиши
+        # это плюс: в нём геометка места съёмки.
+        data = _heic_to_jpeg(data)
+        ext = "jpg"
     filename = f"event-{event_id}-{secrets.token_hex(6)}.{ext}"
     (posters_dir() / filename).write_bytes(data)
     return filename

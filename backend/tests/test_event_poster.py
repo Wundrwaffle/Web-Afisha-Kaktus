@@ -8,6 +8,7 @@
 - повторная загрузка заменяет файл, старый удаляется с диска;
 - имя файла в URL проверяется регуляркой: /media/events/../ что-то не отдаёт.
 """
+import io
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -231,6 +232,83 @@ def test_delete_removes_poster(env):
     assert response.json()["poster_url"] is None
     assert not stored.exists()
     assert client.get(url).status_code == 404
+
+
+# === HEIC (iPhone) ===
+# Организаторы снимают афиши на iPhone, а камера отдаёт HEIC, который Chrome и
+# Firefox не рисуют. Сервер пересохраняет его в JPEG — эти тесты проверяют,
+# что конвертация реально происходит и не портит файл.
+
+def _heic_bytes(size=(640, 360), color=(20, 120, 90)):
+    """Валидный HEIC, собранный тем же pillow-heif, что стоит на сервере."""
+    pillow_heif = pytest.importorskip("pillow_heif", reason="нужен pillow-heif")
+    from PIL import Image
+
+    pillow_heif.register_heif_opener()
+    buffer = io.BytesIO()
+    Image.new("RGB", size, color).save(buffer, format="HEIF", quality=80)
+    return buffer.getvalue()
+
+
+def test_heic_is_converted_to_jpeg(env):
+    client, token, event_id = env["client"], env["token"], env["event_id"]
+
+    response = _upload(client, token, event_id, _heic_bytes(), "IMG_0001.HEIC", "image/heic")
+
+    assert response.status_code == 200, response.text
+    url = response.json()["poster_url"]
+    assert url.endswith(".jpg"), "HEIC должен лечь на диск как JPEG"
+
+    served = client.get(url)
+    assert served.status_code == 200
+    assert served.headers["content-type"] == "image/jpeg"
+    assert served.content.startswith(b"\xff\xd8\xff")
+
+    from PIL import Image
+
+    with Image.open(io.BytesIO(served.content)) as image:
+        assert image.format == "JPEG"
+        assert image.size == (640, 360), "маленькую картинку не увеличиваем"
+
+
+def test_large_heic_is_downscaled(env):
+    client, token, event_id = env["client"], env["token"], env["event_id"]
+
+    response = _upload(
+        client, token, event_id, _heic_bytes((3000, 1500)), "IMG_0002.HEIC", "image/heic"
+    )
+
+    assert response.status_code == 200, response.text
+    from PIL import Image
+
+    with Image.open(io.BytesIO(client.get(response.json()["poster_url"]).content)) as image:
+        assert max(image.size) == 2400
+        assert image.size == (2400, 1200), "пропорции должны сохраниться"
+
+
+def test_broken_heic_is_400_not_500(env):
+    """Битый файл с правильной сигнатурой — понятная ошибка, а не падение."""
+    broken = b"\x00\x00\x00\x18ftypheic" + b"\xff" * 200
+
+    response = _upload(env["client"], env["token"], env["event_id"], broken, "IMG.HEIC", "image/heic")
+
+    assert response.status_code == 400
+    assert "поврежд" in response.json()["detail"]
+
+
+def test_sniff_recognises_heic_brands():
+    from app.media import sniff_image
+
+    for brand in (b"heic", b"HEIX", b"mif1", b"MIF1", b"hevc"):
+        data = b"\x00\x00\x00\x18ftyp" + brand + b"\x00" * 32
+        assert sniff_image(data) == ("heic", "image/heic"), brand
+
+
+def test_unsupported_format_mentions_heic(env):
+    response = _upload(env["client"], env["token"], env["event_id"], b"GIF89a....", "a.gif", "image/gif")
+
+    assert response.status_code == 400
+    assert "HEIC" in response.json()["detail"]
 
 
 def test_media_route_rejects_other_names(env):

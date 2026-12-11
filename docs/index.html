@@ -711,7 +711,7 @@
 
     <section id="detail" class="screen"><div class="shell"><button class="ghost-btn" onclick="showScreen('home')">← Назад к афише</button><div class="detail-layout" style="margin-top:24px"><div><div class="detail-poster"></div><div class="section-head"><h2>О событии</h2><button class="ghost-btn" onclick="toast('Ссылка скопирована')">Поделиться</button></div><p class="description">Большой летний фестиваль музыки, локальных проектов и городских историй. В программе — сцена под открытым небом, маркеты, зона отдыха и встречи с авторами.</p></div><div class="detail-info"><div class="eyebrow" id="detail-category">Музыка · Бесплатно</div><h1 id="detail-title">Город звучит</h1><div class="info-row"><b>Когда</b><span id="detail-date">22 июня, суббота<br>18:00 — 23:00</span></div><div class="info-row"><b>Где</b><span id="detail-venue">Парк Гагарина<br>Новокузнецк</span></div><div class="info-row"><b>Возраст</b><span id="detail-age">18+</span></div><div class="info-row"><b>Организатор</b><span id="detail-organizer">Команда «Город звучит»</span></div><button class="primary-btn" id="detail-fav-btn" style="width:100%;margin-top:24px" onclick="toggleDetailFavorite()">♡ Добавить в избранное</button><button class="ghost-btn" style="width:100%;margin-top:10px" onclick="openAuthChoice('Чтобы пожаловаться на событие, войдите в аккаунт — жалобу рассматривает администратор.')">Пожаловаться</button></div></div></div></section>
 
-    <section id="form" class="screen"><div class="shell"><div class="intro"><div><div class="eyebrow">Кабинет организатора</div><h1 id="form-title">Добавить событие</h1><p id="form-sub">После отправки событие попадёт на проверку модератору.</p></div></div><div class="form-layout"><div class="form-card"><h2>Основная информация</h2><div class="form-grid"><div class="field full"><label>Название события *</label><input id="f-title" placeholder="Например, «Город звучит»"></div><div class="field"><label>Категория *</label><select id="f-category"></select></div><div class="field"><label>Стоимость *</label><input id="f-price" placeholder="Бесплатно или от 350 ₽"></div><div class="field"><label>Дата *</label><input id="f-date" type="date"></div><div class="field"><label>Время начала *</label><input id="f-time" type="time"></div><div class="field full"><label>Место *</label><input id="f-venue" placeholder="Парк Гагарина"></div><div class="field full"><label>Баннер события</label><label class="poster-drop" for="f-poster"><img id="poster-preview" alt="" hidden><span class="poster-hint" id="poster-hint">JPEG, PNG или WebP до 5 МБ. Лучше горизонтальная картинка — она станет обложкой карточки.</span><input id="f-poster" type="file" accept="image/jpeg,image/png,image/webp" onchange="pickPoster(this)"></label><button type="button" class="ghost-btn poster-remove" id="poster-remove" onclick="dropPoster()" hidden>Убрать баннер</button></div></div><div class="field full captcha-slot" id="event-captcha-field" data-captcha="event-captcha" hidden><label>Проверка</label><div id="event-captcha"></div></div><div class="form-actions"><button class="ghost-btn" onclick="cancelEventForm()">Отмена</button><button class="primary-btn" onclick="submitEventFromForm()" id="f-submit">Отправить на проверку</button></div></div><aside class="side-note"><h3>Что будет дальше</h3><p>Модератор проверит информацию и опубликует событие. Обычно это занимает до одного рабочего дня.</p><div class="checklist"><div class="check"><i>✓</i><span>Событие попадёт на модерацию</span></div><div class="check"><i>✓</i><span>После одобрения появится в каталоге</span></div><div class="check"><i>✓</i><span>Вы сможете редактировать и снимать событие</span></div><div class="check"><i>✓</i><span>Не более 20 предстоящих событий у организатора</span></div></div></aside></div></div></section>
+    <section id="form" class="screen"><div class="shell"><div class="intro"><div><div class="eyebrow">Кабинет организатора</div><h1 id="form-title">Добавить событие</h1><p id="form-sub">После отправки событие попадёт на проверку модератору.</p></div></div><div class="form-layout"><div class="form-card"><h2>Основная информация</h2><div class="form-grid"><div class="field full"><label>Название события *</label><input id="f-title" placeholder="Например, «Город звучит»"></div><div class="field"><label>Категория *</label><select id="f-category"></select></div><div class="field"><label>Стоимость *</label><input id="f-price" placeholder="Бесплатно или от 350 ₽"></div><div class="field"><label>Дата *</label><input id="f-date" type="date"></div><div class="field"><label>Время начала *</label><input id="f-time" type="time"></div><div class="field full"><label>Место *</label><input id="f-venue" placeholder="Парк Гагарина"></div><div class="field full"><label>Баннер события</label><label class="poster-drop" for="f-poster"><img id="poster-preview" alt="" hidden><span class="poster-hint" id="poster-hint">JPEG, PNG, WebP или HEIC с iPhone — до 5 МБ. Лучше горизонтальная картинка: она станет обложкой карточки.</span><input id="f-poster" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" onchange="pickPoster(this)"></label><button type="button" class="ghost-btn poster-remove" id="poster-remove" onclick="dropPoster()" hidden>Убрать баннер</button></div></div><div class="field full captcha-slot" id="event-captcha-field" data-captcha="event-captcha" hidden><label>Проверка</label><div id="event-captcha"></div></div><div class="form-actions"><button class="ghost-btn" onclick="cancelEventForm()">Отмена</button><button class="primary-btn" onclick="submitEventFromForm()" id="f-submit">Отправить на проверку</button></div></div><aside class="side-note"><h3>Что будет дальше</h3><p>Модератор проверит информацию и опубликует событие. Обычно это занимает до одного рабочего дня.</p><div class="checklist"><div class="check"><i>✓</i><span>Событие попадёт на модерацию</span></div><div class="check"><i>✓</i><span>После одобрения появится в каталоге</span></div><div class="check"><i>✓</i><span>Вы сможете редактировать и снимать событие</span></div><div class="check"><i>✓</i><span>Не более 20 предстоящих событий у организатора</span></div></div></aside></div></div></section>
 
     <section id="moderation" class="screen"><div class="shell"><div class="intro"><div><div class="eyebrow">Команда</div><h1>Модерация</h1><p>Проверяйте новые события, заявки организаторов и управляйте опубликованными.</p></div><span class="status pending" id="mod-counter">0 на проверке</span></div><div class="moderation-layout"><div><div class="chips" style="margin-bottom:12px" id="mod-tabs"><button class="chip active" data-mod-status="pending_moderation">На проверке</button><button class="chip" data-mod-status="published">Опубликованные</button><button class="chip" data-mod-status="rejected">Отклонённые</button></div><div class="queue" id="mod-queue-list"></div></div><div class="moderation-main" id="mod-detail"></div></div><div class="section-head" style="margin-top:26px"><h2>Заявки организаторов</h2><span class="status pending" id="org-apps-counter">0 на проверке</span></div><div class="my-events-list" id="org-apps-list"><div class="my-events-empty">Загружаем заявки…</div></div><div class="section-head" style="margin-top:26px"><h2>История действий</h2><span class="status" id="mod-log-counter">—</span></div><div class="my-events-list" id="mod-log-list"><div class="my-events-empty">Загружаем журнал…</div></div></div></section>
 
@@ -1663,7 +1663,15 @@
       try { return new URL(path, API_BASE).href; } catch (e) { return path; }
     }
 
-    const POSTER_HINT = 'JPEG, PNG или WebP до 5 МБ. Лучше горизонтальная картинка — она станет обложкой карточки.';
+    const POSTER_HINT = 'JPEG, PNG, WebP или HEIC с iPhone — до 5 МБ. Лучше горизонтальная картинка: она станет обложкой карточки.';
+    // HEIC/HEIF браузер не рисует (кроме Safari), поэтому превью для такого
+    // файла показываем текстом: «сконвертируем в JPEG» — это правда, сервер
+    // пересохраняет файл и отдаёт уже JPEG.
+    function isHeicFile(file) {
+      const type = (file.type || '').toLowerCase();
+      if (type === 'image/heic' || type === 'image/heif') return true;
+      return /\.(heic|heif)$/i.test(file.name || '');
+    }
 
     function formatBytes(bytes) {
       return bytes >= 1024 * 1024 ? `${(bytes / 1048576).toFixed(1)} МБ` : `${Math.max(1, Math.round(bytes / 1024))} КБ`;
@@ -1689,6 +1697,20 @@
       }
     }
 
+    // HEIC нельзя показать в <img> вне Safari: рисуем подпись вместо превью,
+    // иначе человек увидит битую картинку и решит, что файл не приняли.
+    function setPosterNote(label) {
+      const img = document.getElementById('poster-preview');
+      const hint = document.getElementById('poster-hint');
+      const remove = document.getElementById('poster-remove');
+      if (img) {
+        img.removeAttribute('src');
+        img.hidden = true;
+      }
+      if (hint) hint.textContent = label;
+      if (remove) remove.hidden = false;
+    }
+
     function resetPosterState(existingUrl) {
       posterFile = null;
       posterCleared = false;
@@ -1702,8 +1724,11 @@
       if (!file) return;
       // Проверяем до отправки, чтобы человек увидел «не тот файл» сразу, а не
       // после того как заполнил всю форму.
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        toast('Подойдёт JPEG, PNG или WebP');
+      // HEIC проверяем и по MIME, и по расширению: часть браузеров отдаёт
+      // для него пустой file.type.
+      const heic = isHeicFile(file);
+      if (!heic && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        toast('Подойдёт JPEG, PNG, WebP или HEIC');
         input.value = '';
         return;
       }
@@ -1714,7 +1739,12 @@
       }
       posterFile = file;
       posterCleared = false;
-      setPosterPreview(URL.createObjectURL(file), `${file.name} · ${formatBytes(file.size)} — нажмите, чтобы заменить`);
+      const label = `${file.name} · ${formatBytes(file.size)}`;
+      if (heic) {
+        setPosterNote(`${label} · HEIC — сохраним как JPEG, нажмите, чтобы заменить`);
+      } else {
+        setPosterPreview(URL.createObjectURL(file), `${label} — нажмите, чтобы заменить`);
+      }
     }
 
     function dropPoster() {

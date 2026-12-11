@@ -10,3 +10,7 @@ python-jose[cryptography]>=3.3.0
 email-validator>=2.0.0
 # HTTP-клиент для обмена кода OAuth на токен и чтения профиля провайдера.
 httpx>=0.27.0
+# HEIC с iPhone пересохраняем в JPEG: pillow-heif даёт декодер HEVC/HEIF,
+# Pillow — поворот по EXIF и сохранение JPEG.
+Pillow>=10.3.0
+pillow-heif>=0.18.0
