@@ -4,7 +4,7 @@ from datetime import date as dt_date, time as dt_time
 from pathlib import Path
 from typing import Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -37,6 +37,12 @@ from .notifications import generate_reminders, notify_users, staff_ids
 from .notify_email import ensure_schema as ensure_notify_schema
 from .notify_email import send_pending as send_notification_emails
 from .legal import register_legal_routes
+from .media import (
+    MAX_POSTER_BYTES,
+    delete_poster,
+    register_media_routes,
+    save_poster,
+)
 from .mail import MailConfig, Mailer, build_mailer
 from .mail import config_from_env as mail_config_from_env
 from .oauth import OAuthConfig, build_oauth_routes, config_from_env as oauth_config_from_env
@@ -107,6 +113,9 @@ def serialize_event(event: Event) -> dict[str, object]:
         "price": event.price,
         "organizer_id": event.organizer_id,
         "moderation_note": event.moderation_note,
+        # Относительный путь, а не абсолютный URL: в dev страница живёт на
+        # :8080, а файлы — на :8000, и префикс подставляет фронт (apiOrigin()).
+        "poster_url": f"/media/events/{event.poster_path}" if event.poster_path else None,
     }
 
 
@@ -202,6 +211,13 @@ def create_app(
                 with engine.begin() as _conn:
                     _conn.execute(_text(
                         "ALTER TABLE events ADD COLUMN moderation_note VARCHAR(500)"
+                    ))
+            # Баннер события: файл появился позже самих событий. NULL —
+            # баннера нет, карточка рисует цветную заглушку.
+            if "poster_path" not in {c["name"] for c in _insp.get_columns("events")}:
+                with engine.begin() as _conn:
+                    _conn.execute(_text(
+                        "ALTER TABLE events ADD COLUMN poster_path VARCHAR(120)"
                     ))
         if "users" in _insp.get_table_names():
             _ucols = {c["name"] for c in _insp.get_columns("users")}
@@ -605,9 +621,54 @@ def create_app(
         event = session.get(Event, event_id)
         if event is None:
             raise HTTPException(status_code=404, detail="Event not found")
+        # 404, а не 403: чужая карточка не должна подтверждать своё
+        # существование тому, кто её не видит.
         if event.organizer_id != current_user.id:
             raise HTTPException(status_code=404, detail="Event not found")
         return event
+
+    @app.post("/api/v1/me/events/{event_id}/poster")
+    async def upload_event_poster(
+        event_id: int,
+        file: UploadFile = File(...),
+        session: Session = Depends(get_session),
+        current_user: User = Depends(require_role("organizer", "admin")),
+    ) -> dict[str, object]:
+        """Баннер события: один файл на событие, повторная загрузка заменяет."""
+        event = _get_own_event(session, event_id, current_user)
+        # Читаем лимит + 1 байт: файл на 200 МБ не осядет целиком в памяти,
+        # но факт превышения мы всё равно увидим.
+        data = await file.read(MAX_POSTER_BYTES + 1)
+        await file.close()
+        if not data:
+            raise HTTPException(status_code=400, detail="Пустой файл")
+        if len(data) > MAX_POSTER_BYTES:
+            raise HTTPException(
+                status_code=413, detail="Файл больше 5 МБ — сожмите афишу"
+            )
+        filename = save_poster(event.id, data)
+        # Сначала записали новый, потом удалили старый: если запись упадёт,
+        # событие останется с рабочим баннером, а не с битой ссылкой.
+        previous = event.poster_path
+        event.poster_path = filename
+        session.commit()
+        session.refresh(event)
+        delete_poster(previous)
+        return serialize_event(event)
+
+    @app.delete("/api/v1/me/events/{event_id}/poster")
+    def remove_event_poster(
+        event_id: int,
+        session: Session = Depends(get_session),
+        current_user: User = Depends(require_role("organizer", "admin")),
+    ) -> dict[str, object]:
+        event = _get_own_event(session, event_id, current_user)
+        previous = event.poster_path
+        event.poster_path = None
+        session.commit()
+        session.refresh(event)
+        delete_poster(previous)
+        return serialize_event(event)
 
     @app.patch("/api/v1/me/events/{event_id}")
     def update_event(
@@ -1165,6 +1226,9 @@ def create_app(
     # /recommendations) и /offer → 301 /terms. Регистрируются до static-mount,
     # иначе публичный режим отдаст по этим адресам 404 из статики.
     register_legal_routes(app)
+    # Баннеры событий: /media/events/<файл>. Тоже до static-mount, иначе в
+    # публичном режиме запрос уйдёт в статику docs/ и вернёт 404.
+    register_media_routes(app)
 
     if serve_static:
         # Публичный показ отдаёт фронтенд тем же приложением: один адрес вместо

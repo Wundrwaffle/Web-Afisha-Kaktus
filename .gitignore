@@ -179,5 +179,8 @@ report.md
 
 # Telegram scratch file (local runtime artifact)
 tg.txt
+
+# Загруженные баннеры событий (рантайм-данные, не в репозиторий)
+media/
 # ТЗ v3.0 и юр. документы от заказчика (untracked, реквизиты — в git не идут)
 Temp/

@@ -30,6 +30,9 @@ class Event(Base):
     moderation_note: Mapped[str | None] = mapped_column(
         String(500), nullable=True
     )
+    # Имя файла баннера в media/events/ (не путь: каталог у dev и прода разный).
+    # NULL — баннер не загружен, карточка показывает цветную заглушку.
+    poster_path: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
 
 class User(Base):

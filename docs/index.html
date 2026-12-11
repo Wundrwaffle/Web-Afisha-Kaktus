@@ -236,6 +236,19 @@
       max-width: 190px;
       text-shadow: 0 1px 3px rgba(11,26,51,.85), 0 2px 12px rgba(11,26,51,.65);
     }
+    /* Баннер, загруженный организатором: картинка лежит под датой и названием,
+       затемнение снизу — чтобы белый текст читался на любом фото. */
+    .poster-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .poster.has-image:before { background: linear-gradient(to top, rgba(11,26,51,.92), rgba(11,26,51,.28) 52%, rgba(11,26,51,.05)); }
+    .detail-poster.has-image { background: var(--deep); }
+    .detail-poster.has-image:after { content: none; }
+    /* Поле загрузки баннера в форме события. */
+    .poster-drop { display: flex; align-items: center; gap: 14px; min-height: 96px; padding: 13px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface-soft); cursor: pointer; transition: border-color .15s; }
+    .poster-drop:hover { border-color: var(--accent); }
+    .poster-drop img { width: 104px; height: 68px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+    .poster-hint { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+    .poster-drop input { display: none; }
+    .field .poster-remove { justify-self: start; margin-top: 2px; }
     .date-pill { position: absolute; z-index: 2; top: 13px; left: 13px; background: var(--pill-bg); color: var(--pill-ink); border-radius: 9px; padding: 7px 9px; font-size: 11px; font-weight: 800; text-align: center; line-height: 1.15; }
     .heart { position: absolute; z-index: 2; top: 12px; right: 12px; border: 0; background: rgba(255,255,255,.9); color: var(--pill-ink); width: 34px; height: 34px; border-radius: 50%; font-size: 17px; }
     .heart.fav { background: var(--fav); color: #fff; }
@@ -510,6 +523,8 @@
     .auth-choice-card .auth-choice-note a { color: var(--accent); }
     .my-events-list { display: grid; gap: 12px; }
     .my-event { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+    .my-event .me-thumb { width: 66px; height: 46px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+    .my-event .me-body { flex: 1 1 auto; min-width: 0; }
     .my-event .me-title { font-weight: 800; font-size: 15px; }
     .my-event .me-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
     .my-event .status { flex-shrink: 0; }
@@ -696,7 +711,7 @@
 
     <section id="detail" class="screen"><div class="shell"><button class="ghost-btn" onclick="showScreen('home')">← Назад к афише</button><div class="detail-layout" style="margin-top:24px"><div><div class="detail-poster"></div><div class="section-head"><h2>О событии</h2><button class="ghost-btn" onclick="toast('Ссылка скопирована')">Поделиться</button></div><p class="description">Большой летний фестиваль музыки, локальных проектов и городских историй. В программе — сцена под открытым небом, маркеты, зона отдыха и встречи с авторами.</p></div><div class="detail-info"><div class="eyebrow" id="detail-category">Музыка · Бесплатно</div><h1 id="detail-title">Город звучит</h1><div class="info-row"><b>Когда</b><span id="detail-date">22 июня, суббота<br>18:00 — 23:00</span></div><div class="info-row"><b>Где</b><span id="detail-venue">Парк Гагарина<br>Новокузнецк</span></div><div class="info-row"><b>Возраст</b><span id="detail-age">18+</span></div><div class="info-row"><b>Организатор</b><span id="detail-organizer">Команда «Город звучит»</span></div><button class="primary-btn" id="detail-fav-btn" style="width:100%;margin-top:24px" onclick="toggleDetailFavorite()">♡ Добавить в избранное</button><button class="ghost-btn" style="width:100%;margin-top:10px" onclick="openAuthChoice('Чтобы пожаловаться на событие, войдите в аккаунт — жалобу рассматривает администратор.')">Пожаловаться</button></div></div></div></section>
 
-    <section id="form" class="screen"><div class="shell"><div class="intro"><div><div class="eyebrow">Кабинет организатора</div><h1 id="form-title">Добавить событие</h1><p id="form-sub">После отправки событие попадёт на проверку модератору.</p></div></div><div class="form-layout"><div class="form-card"><h2>Основная информация</h2><div class="form-grid"><div class="field full"><label>Название события *</label><input id="f-title" placeholder="Например, «Город звучит»"></div><div class="field"><label>Категория *</label><select id="f-category"></select></div><div class="field"><label>Стоимость *</label><input id="f-price" placeholder="Бесплатно или от 350 ₽"></div><div class="field"><label>Дата *</label><input id="f-date" type="date"></div><div class="field"><label>Время начала *</label><input id="f-time" type="time"></div><div class="field full"><label>Место *</label><input id="f-venue" placeholder="Парк Гагарина"></div></div><div class="field full captcha-slot" id="event-captcha-field" data-captcha="event-captcha" hidden><label>Проверка</label><div id="event-captcha"></div></div><div class="form-actions"><button class="ghost-btn" onclick="cancelEventForm()">Отмена</button><button class="primary-btn" onclick="submitEventFromForm()" id="f-submit">Отправить на проверку</button></div></div><aside class="side-note"><h3>Что будет дальше</h3><p>Модератор проверит информацию и опубликует событие. Обычно это занимает до одного рабочего дня.</p><div class="checklist"><div class="check"><i>✓</i><span>Событие попадёт на модерацию</span></div><div class="check"><i>✓</i><span>После одобрения появится в каталоге</span></div><div class="check"><i>✓</i><span>Вы сможете редактировать и снимать событие</span></div><div class="check"><i>✓</i><span>Не более 20 предстоящих событий у организатора</span></div></div></aside></div></div></section>
+    <section id="form" class="screen"><div class="shell"><div class="intro"><div><div class="eyebrow">Кабинет организатора</div><h1 id="form-title">Добавить событие</h1><p id="form-sub">После отправки событие попадёт на проверку модератору.</p></div></div><div class="form-layout"><div class="form-card"><h2>Основная информация</h2><div class="form-grid"><div class="field full"><label>Название события *</label><input id="f-title" placeholder="Например, «Город звучит»"></div><div class="field"><label>Категория *</label><select id="f-category"></select></div><div class="field"><label>Стоимость *</label><input id="f-price" placeholder="Бесплатно или от 350 ₽"></div><div class="field"><label>Дата *</label><input id="f-date" type="date"></div><div class="field"><label>Время начала *</label><input id="f-time" type="time"></div><div class="field full"><label>Место *</label><input id="f-venue" placeholder="Парк Гагарина"></div><div class="field full"><label>Баннер события</label><label class="poster-drop" for="f-poster"><img id="poster-preview" alt="" hidden><span class="poster-hint" id="poster-hint">JPEG, PNG или WebP до 5 МБ. Лучше горизонтальная картинка — она станет обложкой карточки.</span><input id="f-poster" type="file" accept="image/jpeg,image/png,image/webp" onchange="pickPoster(this)"></label><button type="button" class="ghost-btn poster-remove" id="poster-remove" onclick="dropPoster()" hidden>Убрать баннер</button></div></div><div class="field full captcha-slot" id="event-captcha-field" data-captcha="event-captcha" hidden><label>Проверка</label><div id="event-captcha"></div></div><div class="form-actions"><button class="ghost-btn" onclick="cancelEventForm()">Отмена</button><button class="primary-btn" onclick="submitEventFromForm()" id="f-submit">Отправить на проверку</button></div></div><aside class="side-note"><h3>Что будет дальше</h3><p>Модератор проверит информацию и опубликует событие. Обычно это занимает до одного рабочего дня.</p><div class="checklist"><div class="check"><i>✓</i><span>Событие попадёт на модерацию</span></div><div class="check"><i>✓</i><span>После одобрения появится в каталоге</span></div><div class="check"><i>✓</i><span>Вы сможете редактировать и снимать событие</span></div><div class="check"><i>✓</i><span>Не более 20 предстоящих событий у организатора</span></div></div></aside></div></div></section>
 
     <section id="moderation" class="screen"><div class="shell"><div class="intro"><div><div class="eyebrow">Команда</div><h1>Модерация</h1><p>Проверяйте новые события, заявки организаторов и управляйте опубликованными.</p></div><span class="status pending" id="mod-counter">0 на проверке</span></div><div class="moderation-layout"><div><div class="chips" style="margin-bottom:12px" id="mod-tabs"><button class="chip active" data-mod-status="pending_moderation">На проверке</button><button class="chip" data-mod-status="published">Опубликованные</button><button class="chip" data-mod-status="rejected">Отклонённые</button></div><div class="queue" id="mod-queue-list"></div></div><div class="moderation-main" id="mod-detail"></div></div><div class="section-head" style="margin-top:26px"><h2>Заявки организаторов</h2><span class="status pending" id="org-apps-counter">0 на проверке</span></div><div class="my-events-list" id="org-apps-list"><div class="my-events-empty">Загружаем заявки…</div></div><div class="section-head" style="margin-top:26px"><h2>История действий</h2><span class="status" id="mod-log-counter">—</span></div><div class="my-events-list" id="mod-log-list"><div class="my-events-empty">Загружаем журнал…</div></div></div></section>
 
@@ -942,7 +957,13 @@
       eventsById[event.event_id] = event;
       const fav = favoriteIds.has(event.event_id);
       const posterClass = `poster-${(index % 4) + 1}`;
-      return `<article class="event-card" onclick="showEvent('${escapeHtml(event.slug)}')"><div class="poster ${posterClass}"><span class="date-pill">${formatDate(event.date).replace(' ', '<br>')}</span><button class="heart${fav ? ' fav' : ''}" data-fav="${event.event_id}" onclick="toggleFavorite(event, ${event.event_id})">♡</button><strong class="poster-title">${escapeHtml(event.title)}</strong></div><div class="card-body"><div class="meta">${escapeHtml(event.date)} · ${escapeHtml(event.time)} · ${escapeHtml(event.venue)}</div><h3>${escapeHtml(event.title)}</h3><div class="card-foot"><span class="${event.price === 'Бесплатно' ? 'free' : ''}">${escapeHtml(event.price)}</span><span>${escapeHtml(event.category)}</span></div></div></article>`;
+      // Загруженный баннер главнее градиента: градиент — заглушка для событий,
+      // у которых картинки нет.
+      const posterUrl = event.poster_url ? mediaUrl(event.poster_url) : '';
+      const posterImg = posterUrl
+        ? `<img class="poster-img" src="${escapeHtml(posterUrl)}" alt="" loading="lazy">`
+        : '';
+      return `<article class="event-card" onclick="showEvent('${escapeHtml(event.slug)}')"><div class="poster ${posterClass}${posterUrl ? ' has-image' : ''}">${posterImg}<span class="date-pill">${formatDate(event.date).replace(' ', '<br>')}</span><button class="heart${fav ? ' fav' : ''}" data-fav="${event.event_id}" onclick="toggleFavorite(event, ${event.event_id})">♡</button><strong class="poster-title">${escapeHtml(event.title)}</strong></div><div class="card-body"><div class="meta">${escapeHtml(event.date)} · ${escapeHtml(event.time)} · ${escapeHtml(event.venue)}</div><h3>${escapeHtml(event.title)}</h3><div class="card-foot"><span class="${event.price === 'Бесплатно' ? 'free' : ''}">${escapeHtml(event.price)}</span><span>${escapeHtml(event.category)}</span></div></div></article>`;
     }
 
     async function fetchEvents(params = {}) {
@@ -1352,7 +1373,15 @@
         const response = await fetch(`${API_BASE}/events/${encodeURIComponent(slug)}`);
         if (!response.ok) throw new Error('Событие не найдено');
         const event = await response.json();
-        document.querySelector('.detail-poster').dataset.title = event.title;
+        const posterEl = document.querySelector('.detail-poster');
+        posterEl.dataset.title = event.title;
+        if (event.poster_url) {
+          posterEl.classList.add('has-image');
+          posterEl.innerHTML = `<img class="poster-img" src="${escapeHtml(mediaUrl(event.poster_url))}" alt="${escapeHtml(event.title)}">`;
+        } else {
+          posterEl.classList.remove('has-image');
+          posterEl.innerHTML = '';
+        }
         document.querySelector('#detail-category').textContent = `${event.category} · ${event.price}`;
         document.querySelector('#detail-title').textContent = event.title;
         document.querySelector('#detail-date').innerHTML = `${formatLongDate(event.date)}<br>${event.time}`;
@@ -1622,6 +1651,100 @@
       select.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     }
 
+    // === Баннер события ===
+    // Файл выбирается в форме, но уходит отдельным запросом после сохранения
+    // события: при создании id появляется только в ответе сервера, а JSON
+    // события картинку не перевозит.
+    let posterFile = null;
+    let posterCleared = false;
+
+    function mediaUrl(path) {
+      if (!path) return '';
+      try { return new URL(path, API_BASE).href; } catch (e) { return path; }
+    }
+
+    const POSTER_HINT = 'JPEG, PNG или WebP до 5 МБ. Лучше горизонтальная картинка — она станет обложкой карточки.';
+
+    function formatBytes(bytes) {
+      return bytes >= 1024 * 1024 ? `${(bytes / 1048576).toFixed(1)} МБ` : `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+    }
+
+    // Подпись рядом с превью: человек должен видеть, что именно он выбрал,
+    // а не пустую плашку с картинкой без объяснений.
+    function setPosterPreview(url, label) {
+      const img = document.getElementById('poster-preview');
+      const hint = document.getElementById('poster-hint');
+      const remove = document.getElementById('poster-remove');
+      if (!img) return;
+      if (url) {
+        img.src = url;
+        img.hidden = false;
+        hint.textContent = label || 'Нажмите, чтобы заменить баннер';
+        remove.hidden = false;
+      } else {
+        img.removeAttribute('src');
+        img.hidden = true;
+        hint.textContent = POSTER_HINT;
+        remove.hidden = true;
+      }
+    }
+
+    function resetPosterState(existingUrl) {
+      posterFile = null;
+      posterCleared = false;
+      const input = document.getElementById('f-poster');
+      if (input) input.value = '';
+      setPosterPreview(existingUrl || '');
+    }
+
+    function pickPoster(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      // Проверяем до отправки, чтобы человек увидел «не тот файл» сразу, а не
+      // после того как заполнил всю форму.
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        toast('Подойдёт JPEG, PNG или WebP');
+        input.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast('Файл больше 5 МБ — сожмите афишу');
+        input.value = '';
+        return;
+      }
+      posterFile = file;
+      posterCleared = false;
+      setPosterPreview(URL.createObjectURL(file), `${file.name} · ${formatBytes(file.size)} — нажмите, чтобы заменить`);
+    }
+
+    function dropPoster() {
+      posterFile = null;
+      posterCleared = true;
+      const input = document.getElementById('f-poster');
+      if (input) input.value = '';
+      setPosterPreview('');
+    }
+
+    async function savePoster(eventId) {
+      const token = getAccessToken();
+      if (!token || eventId == null) return;
+      if (!posterFile && !posterCleared) return;
+      try {
+        const url = `${API_BASE}/me/events/${eventId}/poster`;
+        if (posterFile) {
+          const form = new FormData();
+          form.append('file', posterFile);
+          const resp = await fetch(url, { method: 'POST', headers: {'X-Auth-Token': `${token}`}, body: form });
+          if (!resp.ok) { const data = await resp.json().catch(() => ({})); throw new Error(apiErrorMessage(data, 'Баннер не загрузился')); }
+        } else {
+          const resp = await fetch(url, { method: 'DELETE', headers: {'X-Auth-Token': `${token}`} });
+          if (!resp.ok) throw new Error('Баннер не удалился');
+        }
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
     function openCreateForm() {
       editingEventId = null;
       modEditEventId = null;
@@ -1635,6 +1758,7 @@
       document.getElementById('f-date').value = iso(now);
       document.getElementById('f-time').value = '18:00';
       document.getElementById('f-venue').value = '';
+      resetPosterState('');
       showScreen('form');
       showCaptchaSlot('event-captcha-field', true);
     }
@@ -1651,6 +1775,8 @@
       document.getElementById('f-date').value = event.date;
       document.getElementById('f-time').value = event.time;
       document.getElementById('f-venue').value = event.venue;
+      resetPosterState(event.poster_url ? mediaUrl(event.poster_url) : '');
+      if (event.poster_url) setPosterPreview(mediaUrl(event.poster_url), 'Текущий баннер — нажмите, чтобы заменить');
       showScreen('form');
       showCaptchaSlot('event-captcha-field', true);
     }
@@ -1706,6 +1832,11 @@
         if (response.status === 403) { toast('Недостаточно прав: требуется роль организатора или админа'); return; }
         if (!response.ok) throw new Error(apiErrorMessage(data, 'Не удалось сохранить событие'));
         resetCaptcha('event-captcha');
+        // Баннер отправляем после сохранения: у нового события id есть только
+        // в ответе, а картинка не влезает в JSON события.
+        const posterTarget = isEdit || isModEdit ? (editingEventId || modEditEventId) : data.event_id;
+        await savePoster(posterTarget);
+        resetPosterState('');
         toast((isEdit || isModEdit) ? 'Изменения сохранены' : `Событие отправлено на модерацию: ${data.title}`);
         // Баннер «заявка одобрена» висит до первого события: как только оно
         // создано, напоминание больше не нужно.
@@ -2362,7 +2493,8 @@
       if (!favs.length) { list.innerHTML = '<div class="my-events-empty">В избранном пока пусто — отмечайте события сердечком на карточках.</div>'; return; }
       list.innerHTML = favs.map(e => `
     <div class="my-event">
-      <div><div class="me-title">${escapeHtml(e.title)}</div>
+      ${e.poster_url ? `<img class="me-thumb" src="${escapeHtml(mediaUrl(e.poster_url))}" alt="">` : ''}
+      <div class="me-body"><div class="me-title">${escapeHtml(e.title)}</div>
         <div class="me-meta">${escapeHtml(e.category)} · ${formatDate(e.date)} ${e.time} · ${escapeHtml(e.venue)}</div></div>
       <div class="me-actions">
         <button class="mini-btn" onclick="showEvent('${escapeHtml(e.slug)}')">Открыть</button>
@@ -2465,7 +2597,8 @@
         if (!data.items.length) { list.innerHTML = '<div class="my-events-empty">Пока нет событий…</div>'; return; }
         list.innerHTML = data.items.map(e => `
     <div class="my-event">
-      <div><div class="me-title">${escapeHtml(e.title)}</div>
+      ${e.poster_url ? `<img class="me-thumb" src="${escapeHtml(mediaUrl(e.poster_url))}" alt="">` : ''}
+      <div class="me-body"><div class="me-title">${escapeHtml(e.title)}</div>
         <div class="me-meta">${escapeHtml(e.category)} · ${formatDate(e.date)} ${e.time}</div>
         ${e.status === 'rejected' && e.moderation_note ? `<div class="me-meta reject-note">Причина отказа: ${escapeHtml(e.moderation_note)}</div>` : ''}</div>
       <div class="me-actions">
@@ -2627,6 +2760,7 @@
       const event = moderationEvents.find(e => e.event_id === id);
       if (!event) { toast('Событие не найдено'); return; }
       modEditEventId = event.event_id;
+      resetPosterState(event.poster_url ? mediaUrl(event.poster_url) : '');
       document.getElementById('form-title').textContent = 'Редактировать событие (модерация)';
       document.getElementById('form-sub').textContent = 'Правка применится сразу; статус события не изменится.';
       document.getElementById('f-submit').textContent = 'Сохранить изменения';
