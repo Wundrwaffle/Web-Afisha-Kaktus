@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика cookie — чотамзавтра.рф</title>
+<meta name="description" content="Какие файлы cookie и записи локального хранилища использует сайт.">
+<link rel="canonical" href="https://чотамзавтра.рф/cookies">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f8f9fa; --surface: #fff; --ink: #0b1a33; --ink-soft: #40506a;
+    --muted: #69758a; --line: #e1e6ed; --accent: #0099ff; --accent-dark: #0079ca;
+    --soft-blue: #eaf6ff; --deep: #0b1a33; --on-deep: #fff;
+    --radius: 16px;
+    --shadow: 0 18px 40px -28px rgba(11, 26, 51, .45);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220; --surface: #111b2e; --ink: #f2f6fc; --ink-soft: #cad6e8;
+      --muted: #93a1b8; --line: #22304a; --soft-blue: #16273d;
+      --shadow: 0 18px 40px -28px rgba(0, 0, 0, .8);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 16px/1.65 var(--font-body); padding-bottom: 48px;
+  }
+  a { color: var(--accent-dark); text-underline-offset: 2px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header.site {
+    border-bottom: 1px solid var(--line); background: var(--surface);
+    padding: 14px 0; margin-bottom: 28px;
+  }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { font: 800 17px/1.1 var(--font-heading); letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+  .brand span { color: var(--accent); }
+  .back { font-size: 13.5px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--accent-dark); }
+  .head { margin-bottom: 22px; }
+  .eyebrow { font: 700 11px/1 var(--font-heading); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 10px; }
+  h1.doc-title { font: 800 clamp(26px, 4.4vw, 40px)/1.08 var(--font-heading); margin: 0 0 10px; letter-spacing: -.02em; }
+  .doc-sub { margin: 0; color: var(--muted); font-size: 15px; max-width: 70ch; }
+  .doc-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px;
+    font: 600 13.5px/1 var(--font-body); text-decoration: none; border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark); }
+  .layout { display: grid; grid-template-columns: 1fr; gap: 26px; align-items: start; }
+  @media (min-width: 940px) { .layout { grid-template-columns: 250px minmax(0, 1fr); } }
+  nav.toc {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow); font-size: 13.5px;
+  }
+  @media (min-width: 940px) { nav.toc { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; } }
+  nav.toc b { display: block; font: 700 11px/1 var(--font-heading); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  nav.toc li { margin-bottom: 7px; }
+  nav.toc a { color: var(--ink-soft); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent-dark); }
+  article.doc {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: clamp(20px, 3.4vw, 44px); box-shadow: var(--shadow);
+    overflow-wrap: break-word;
+  }
+  article.doc h1 { font: 800 clamp(22px, 3vw, 30px)/1.15 var(--font-heading); margin: 0 0 18px; }
+  article.doc h2 {
+    font: 800 clamp(17px, 2.2vw, 21px)/1.25 var(--font-heading); margin: 34px 0 12px;
+    padding-top: 16px; border-top: 1px solid var(--line); scroll-margin-top: 16px;
+  }
+  article.doc h1 + h2, article.doc h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 22px; }
+  article.doc h3 { font: 700 15.5px/1.4 var(--font-heading); margin: 22px 0 8px; color: var(--ink); }
+  article.doc p { margin: 0 0 12px; }
+  article.doc ul, article.doc ol { margin: 0 0 14px; padding-left: 22px; }
+  article.doc li { margin-bottom: 6px; }
+  article.doc strong { font-weight: 700; }
+  .table-wrap { overflow-x: auto; margin: 0 0 18px; }
+  article.doc table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 460px; }
+  article.doc th, article.doc td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+  article.doc th { background: var(--soft-blue); font: 700 13px/1.35 var(--font-heading); }
+  footer.site { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: 13px; }
+  footer.site nav { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-bottom: 12px; }
+  footer.site nav a { color: var(--ink-soft); text-decoration: none; }
+  footer.site nav a:hover { color: var(--accent-dark); }
+  footer.site p { margin: 0 0 6px; }
+  @media print {
+    header.site, nav.toc, .doc-actions, footer.site nav { display: none !important; }
+    body { background: #fff; color: #000; }
+    article.doc { border: 0; box-shadow: none; padding: 0; }
+    article.doc h2 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">что у нас там <span>завтра</span></a>
+    <a class="back" href="/">← На главную</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="eyebrow">Документы сайта</div>
+    <h1 class="doc-title">Политика cookie</h1>
+    <p class="doc-sub">Какие файлы cookie и записи локального хранилища использует сайт.</p>
+    <div class="doc-actions">
+      <a class="btn btn-primary" href="/legal/cookies.pdf" download>Скачать PDF</a>
+      <a class="btn btn-ghost" href="/">Открыть афишу</a>
+    </div>
+  </div>
+  <div class="layout">
+    <nav class="toc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#s1">1. ОБЩИЕ ПОЛОЖЕНИЯ</a></li><li><a href="#s2">2. ЧТО ТАКОЕ COOKIE</a></li><li><a href="#s3">3. КАКИЕ COOKIE ИСПОЛЬЗУЕТ САЙТ</a></li><li><a href="#s4">4. ЦЕЛИ ИСПОЛЬЗОВАНИЯ COOKIE</a></li><li><a href="#s5">5. COOKIE ТРЕТЬИХ ЛИЦ</a></li><li><a href="#s6">6. КАК УПРАВЛЯТЬ COOKIE</a></li><li><a href="#s7">7. СРОКИ ХРАНЕНИЯ COOKIE</a></li><li><a href="#s8">8. КОНТАКТЫ</a></li><li><a href="#s9">9. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ</a></li></ol></nav>
+    <article class="doc">
+<h1>ПОЛИТИКА COOKIE</h1>
+<p><strong>сайта «чтоунастамзавтра.рф»</strong> <strong>Дата публикации:</strong> «19» октябрь 2026 г. <strong>Действующая редакция:</strong> v. 1.0</p>
+<h2 id="s1">1. ОБЩИЕ ПОЛОЖЕНИЯ</h2>
+<p>1.1. Настоящая Политика cookie (далее — <strong>«Политика»</strong>) объясняет, что такое cookie-файлы, какие cookie использует сайт <strong>чтоунастамзавтра.рф</strong> (далее — <strong>«Сайт»</strong>), для каких целей и как Пользователь может ими управлять.</p>
+<p>1.2. <strong>Оператор Сайта:</strong> Осмольский Егор Александрович, самозанятый (НПД), ИНН 422193686126.</p>
+<p>1.3. Политика является дополнением к <strong>Политике конфиденциальности</strong> и <strong>Пользовательскому соглашению</strong>, опубликованным на Сайте. Во всём, что не урегулировано настоящей Политикой, применяются положения Политики конфиденциальности.</p>
+<p>1.4. Используя Сайт и нажимая «Принять» в cookie-баннере, Пользователь соглашается с использованием cookie на условиях настоящей Политики. Пользователь может отказаться от использования необязательных cookie, но это может повлиять на работу отдельных функций Сайта.</p>
+<h2 id="s2">2. ЧТО ТАКОЕ COOKIE</h2>
+<p>2.1. <strong>Cookie</strong> — это небольшие текстовые файлы, которые сохраняются в браузере Пользователя при посещении Сайта. Они позволяют Сайту «запоминать» действия и настройки Пользователя на определённое время.</p>
+<p>2.2. Cookie не являются программами, не содержат вирусов и не могут получить доступ к другим файлам на устройстве Пользователя.</p>
+<p>2.3. Cookie бывают <strong>сессионными</strong> (удаляются после закрытия браузера) и <strong>постоянными</strong> (хранятся определённое время или до удаления вручную).</p>
+<h2 id="s3">3. КАКИЕ COOKIE ИСПОЛЬЗУЕТ САЙТ</h2>
+<p>Сайт использует следующие категории cookie:</p>
+<p>3.1. Обязательные (технические) cookie</p>
+<p>Эти cookie необходимы для работы Сайта. Без них Сайт не сможет корректно функционировать.</p>
+<div class="table-wrap"><table><thead><tr><th>Название (пример)</th><th>Назначение</th><th>Срок хранения</th></tr></thead><tbody><tr><td>session_token</td><td>Идентификация авторизованного Пользователя (сессия)</td><td>До закрытия браузера или 7 дней (в зависимости от настроек)</td></tr><tr><td>cookie_accepted</td><td>Запоминает, что Пользователь принял cookie-баннер</td><td>1 год</td></tr><tr><td>csrf_token</td><td>Защита форм от подделки запросов</td><td>До закрытия браузера</td></tr></tbody></table></div>
+<p><strong>Отключить эти cookie нельзя</strong> — иначе Сайт не будет работать (не будет работать вход, избранное, формы).</p>
+<p>3.2. Функциональные cookie</p>
+<p>Эти cookie запоминают выбор Пользователя и делают работу с Сайтом удобнее.</p>
+<div class="table-wrap"><table><thead><tr><th>Название (пример)</th><th>Назначение</th><th>Срок хранения</th></tr></thead><tbody><tr><td>favorites</td><td>Сохраняет список избранных событий (для неавторизованных Пользователей)</td><td>30 дней</td></tr><tr><td>view_history</td><td>Сохраняет историю просмотров (для неавторизованных Пользователей)</td><td>30 дней</td></tr><tr><td>theme</td><td>Запоминает выбранную тему оформления (если есть)</td><td>1 год</td></tr></tbody></table></div>
+<p>Эти cookie <strong>не являются обязательными</strong>, но без них часть функций может работать менее удобно.</p>
+<p>3.3. Аналитические cookie</p>
+<p>Эти cookie помогают понять, как Пользователи используют Сайт, чтобы улучшать его работу.</p>
+<div class="table-wrap"><table><thead><tr><th>Название (пример)</th><th>Назначение</th><th>Срок хранения</th></tr></thead><tbody><tr><td>_ym_uid (Яндекс.Метрика)</td><td>Уникальный идентификатор Пользователя для аналитики</td><td>1 год</td></tr><tr><td>_ym_d</td><td>Дата первого визита</td><td>1 год</td></tr></tbody></table></div>
+<p>_ym_isad Определение наличия блокировщика 1 день рекламы Аналитические cookie <strong>не идентифицируют</strong> Пользователя как личность — они собирают обезличенные данные (количество посещений, просмотренные страницы, источники переходов). <strong>Аналитические cookie используются только при наличии согласия Пользователя</strong> (выражается нажатием «Принять» в cookie-баннере). Пользователь может отказаться от аналитических cookie, отключив их в настройках браузера или в cookie-баннере (если предусмотрена кнопка «Только обязательные»).</p>
+<p>3.4. Маркетинговые cookie</p>
+<p><strong>Сайт не использует маркетинговые cookie</strong> (для показа рекламы третьих лиц). Если в будущем такие cookie будут добавлены, Политика будет обновлена, и Пользователь сможет отказаться от них.</p>
+<h2 id="s4">4. ЦЕЛИ ИСПОЛЬЗОВАНИЯ COOKIE</h2>
+<p>Cookie используются для:</p>
+<p>4.1. Обеспечения работы авторизации и личного кабинета.</p>
+<p>4.2. Сохранения избранных событий и истории просмотров.</p>
+<p>4.3. Запоминания согласия с cookie-баннером (чтобы не показывать его повторно).</p>
+<p>4.4. Защиты форм от автоматических атак (CSRF-защита).</p>
+<p>4.5. Сбора обезличенной статистики о посещениях (при согласии Пользователя).</p>
+<p>4.6. Обеспечения безопасности Сайта.</p>
+<h2 id="s5">5. COOKIE ТРЕТЬИХ ЛИЦ</h2>
+<p>5.1. На Сайте могут использоваться cookie сторонних сервисов:</p>
+<div class="table-wrap"><table><thead><tr><th>Сервис</th><th>Назначение</th><th>Ссылка на политику</th></tr></thead><tbody><tr><td>Яндекс.Метрика</td><td>Аналитика посещений (при согласии Пользователя)</td><td>https://yandex.ru/legal/confidential/</td></tr><tr><td>Яндекс.Капча</td><td>Защита форм от ботов</td><td>https://yandex.ru/legal/confidential/</td></tr><tr><td>ЮKassa (при оплате)</td><td>Обработка платежей</td><td>https://yookassa.ru/legal</td></tr></tbody></table></div>
+<p>5.2. Cookie третьих лиц используются только в объёме, необходимом для оказания соответствующих услуг, и регулируются политиками этих сервисов.</p>
+<h2 id="s6">6. КАК УПРАВЛЯТЬ COOKIE</h2>
+<p>6.1. При первом посещении Сайта Пользователю показывается <strong>cookie-баннер</strong> с информацией об использовании cookie и кнопкой <strong>«Принять»</strong>.</p>
+<p>6.2. Пользователь может:</p>
+<ul>
+<li><strong>Принять все cookie</strong> — нажав «Принять» в cookie-баннере.</li>
+<li><strong>Отказаться от необязательных cookie</strong> — изменив настройки браузера (см. п. 6.3).</li>
+<li><strong>Удалить уже сохранённые cookie</strong> — через настройки браузера.</li>
+</ul>
+<h3>6.3. Настройки браузера:</h3>
+<ul>
+<li><strong>Chrome:</strong> Настройки → Конфиденциальность и безопасность → Файлы cookie и другие данные сайтов.</li>
+<li><strong>Firefox:</strong> Настройки → Приватность и защита → Куки и данные сайтов.</li>
+<li><strong>Safari:</strong> Настройки → Конфиденциальность → Управление данными сайтов.</li>
+<li><strong>Edge:</strong> Настройки → Файлы cookie и разрешения сайтов.</li>
+</ul>
+<p>6.4. <strong>Важно:</strong> отключение обязательных (технических) cookie приведёт к тому, что Сайт не сможет корректно работать (не будет работать вход, избранное, формы). Отключение функциональных и аналитических cookie менее критично, но может снизить удобство.</p>
+<p>6.5. Пользователь может в любой момент <strong>отозвать согласие</strong> на использование аналитических cookie, направив уведомление Оператору по адресу электронной почты, указанному в разделе 8, или изменив настройки браузера.</p>
+<h2 id="s7">7. СРОКИ ХРАНЕНИЯ COOKIE</h2>
+<p>7.1. Сессионные cookie хранятся до закрытия браузера.</p>
+<p>7.2. Постоянные cookie хранятся в течение сроков, указанных в таблицах раздела 3, если Пользователь не удалит их раньше.</p>
+<p>7.3. После истечения срока хранения cookie автоматически удаляются браузером.</p>
+<h2 id="s8">8. КОНТАКТЫ</h2>
+<p>По вопросам, связанным с использованием cookie, Пользователь может обратиться: <strong>Оператор:</strong> Осмольский Егор Александрович <strong>ИНН:</strong> 422193686126 <strong>Email:</strong> chetamzavtra@ya.ru <strong>Сайт:</strong> <u><a href="https://чтоунастамзавтра.рф" rel="noopener">https://чтоунастамзавтра.рф</a></u></p>
+<h2 id="s9">9. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ</h2>
+<p>9.1. Политика регулируется законодательством Российской Федерации.</p>
+<p>9.2. Оператор вправе изменять Политику. Новая редакция вступает в силу с момента публикации на Сайте. Продолжение использования Сайта после публикации новой редакции означает согласие Пользователя с изменениями.</p>
+<p>9.3. Актуальная версия Политики всегда доступна на Сайте по адресу: <strong>/cookies</strong>.</p>
+    </article>
+  </div>
+  <footer class="site">
+    <nav><a href="/terms">Пользовательское соглашение</a><a href="/privacy">Политика конфиденциальности</a><a href="/recommendations">Правила применения рекомендательных технологий</a></nav>
+    <p>Оператор: Осмольский Егор Александрович, ИНН 422193686126, самозанятый (НПД), г. Новокузнецк.</p>
+    <p>Почта для обращений: <a href="mailto:chetamzavtra@ya.ru">chetamzavtra@ya.ru</a></p>
+    <p><a href="https://чотамзавтра.рф/">чотамзавтра.рф</a> · документ опубликован на сайте, PDF-версия доступна по ссылке выше.</p>
+  </footer>
+</main>
+</body>
+</html>

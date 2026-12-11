@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Правила применения рекомендательных технологий — чотамзавтра.рф</title>
+<meta name="description" content="Какие данные и алгоритмы используются для подбора событий и как отказаться от персонализации.">
+<link rel="canonical" href="https://чотамзавтра.рф/recommendations">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f8f9fa; --surface: #fff; --ink: #0b1a33; --ink-soft: #40506a;
+    --muted: #69758a; --line: #e1e6ed; --accent: #0099ff; --accent-dark: #0079ca;
+    --soft-blue: #eaf6ff; --deep: #0b1a33; --on-deep: #fff;
+    --radius: 16px;
+    --shadow: 0 18px 40px -28px rgba(11, 26, 51, .45);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220; --surface: #111b2e; --ink: #f2f6fc; --ink-soft: #cad6e8;
+      --muted: #93a1b8; --line: #22304a; --soft-blue: #16273d;
+      --shadow: 0 18px 40px -28px rgba(0, 0, 0, .8);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 16px/1.65 var(--font-body); padding-bottom: 48px;
+  }
+  a { color: var(--accent-dark); text-underline-offset: 2px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header.site {
+    border-bottom: 1px solid var(--line); background: var(--surface);
+    padding: 14px 0; margin-bottom: 28px;
+  }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { font: 800 17px/1.1 var(--font-heading); letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+  .brand span { color: var(--accent); }
+  .back { font-size: 13.5px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--accent-dark); }
+  .head { margin-bottom: 22px; }
+  .eyebrow { font: 700 11px/1 var(--font-heading); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 10px; }
+  h1.doc-title { font: 800 clamp(26px, 4.4vw, 40px)/1.08 var(--font-heading); margin: 0 0 10px; letter-spacing: -.02em; }
+  .doc-sub { margin: 0; color: var(--muted); font-size: 15px; max-width: 70ch; }
+  .doc-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px;
+    font: 600 13.5px/1 var(--font-body); text-decoration: none; border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark); }
+  .layout { display: grid; grid-template-columns: 1fr; gap: 26px; align-items: start; }
+  @media (min-width: 940px) { .layout { grid-template-columns: 250px minmax(0, 1fr); } }
+  nav.toc {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow); font-size: 13.5px;
+  }
+  @media (min-width: 940px) { nav.toc { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; } }
+  nav.toc b { display: block; font: 700 11px/1 var(--font-heading); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  nav.toc li { margin-bottom: 7px; }
+  nav.toc a { color: var(--ink-soft); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent-dark); }
+  article.doc {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: clamp(20px, 3.4vw, 44px); box-shadow: var(--shadow);
+    overflow-wrap: break-word;
+  }
+  article.doc h1 { font: 800 clamp(22px, 3vw, 30px)/1.15 var(--font-heading); margin: 0 0 18px; }
+  article.doc h2 {
+    font: 800 clamp(17px, 2.2vw, 21px)/1.25 var(--font-heading); margin: 34px 0 12px;
+    padding-top: 16px; border-top: 1px solid var(--line); scroll-margin-top: 16px;
+  }
+  article.doc h1 + h2, article.doc h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 22px; }
+  article.doc h3 { font: 700 15.5px/1.4 var(--font-heading); margin: 22px 0 8px; color: var(--ink); }
+  article.doc p { margin: 0 0 12px; }
+  article.doc ul, article.doc ol { margin: 0 0 14px; padding-left: 22px; }
+  article.doc li { margin-bottom: 6px; }
+  article.doc strong { font-weight: 700; }
+  .table-wrap { overflow-x: auto; margin: 0 0 18px; }
+  article.doc table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 460px; }
+  article.doc th, article.doc td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+  article.doc th { background: var(--soft-blue); font: 700 13px/1.35 var(--font-heading); }
+  footer.site { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: 13px; }
+  footer.site nav { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-bottom: 12px; }
+  footer.site nav a { color: var(--ink-soft); text-decoration: none; }
+  footer.site nav a:hover { color: var(--accent-dark); }
+  footer.site p { margin: 0 0 6px; }
+  @media print {
+    header.site, nav.toc, .doc-actions, footer.site nav { display: none !important; }
+    body { background: #fff; color: #000; }
+    article.doc { border: 0; box-shadow: none; padding: 0; }
+    article.doc h2 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">что у нас там <span>завтра</span></a>
+    <a class="back" href="/">← На главную</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="eyebrow">Документы сайта</div>
+    <h1 class="doc-title">Правила применения рекомендательных технологий</h1>
+    <p class="doc-sub">Какие данные и алгоритмы используются для подбора событий и как отказаться от персонализации.</p>
+    <div class="doc-actions">
+      <a class="btn btn-primary" href="/legal/recommendations.pdf" download>Скачать PDF</a>
+      <a class="btn btn-ghost" href="/">Открыть афишу</a>
+    </div>
+  </div>
+  <div class="layout">
+    <nav class="toc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#s1">1. ОБЩИЕ ПОЛОЖЕНИЯ</a></li><li><a href="#s2">2. ИНФОРМИРОВАНИЕ О ПРИМЕНЕНИИ РЕКОМЕНДАТЕЛЬНЫХ ТЕХНОЛОГИЙ</a></li><li><a href="#s3">3. ВИДЫ СВЕДЕНИЙ, ИСПОЛЬЗУЕМЫХ ДЛЯ РЕКОМЕНДАЦИЙ, И ИСТОЧНИКИ ИХ ПОЛУЧЕНИЯ</a></li><li><a href="#s4">4. ПРОЦЕССЫ И МЕТОДЫ СБОРА, СИСТЕМАТИЗАЦИИ И АНАЛИЗА СВЕДЕНИЙ</a></li><li><a href="#s5">5. ПРИНЦИПЫ ФОРМИРОВАНИЯ РЕКОМЕНДАЦИЙ</a></li><li><a href="#s6">6. ПРАВА ПОЛЬЗОВАТЕЛЯ</a></li><li><a href="#s7">7. КОНТАКТНЫЕ ДАННЫЕ ОПЕРАТОРА</a></li><li><a href="#s8">8. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ</a></li></ol></nav>
+    <article class="doc">
+<h1>ПРАВИЛА ПРИМЕНЕНИЯ РЕКОМЕНДАТЕЛЬНЫХ ТЕХНОЛОГИЙ</h1>
+<p><strong>сайта «чтоунастамзавтра.рф»</strong></p>
+<p><strong>Дата публикации:</strong> «19» октября 2026 г. <strong>Действующая редакция:</strong> v. 1.0</p>
+<h2 id="s1">1. ОБЩИЕ ПОЛОЖЕНИЯ</h2>
+<p>1.1. Настоящие Правила применения рекомендательных технологий (далее — <strong>«Правила»</strong>) определяют порядок применения информационных технологий предоставления информации на основе сбора, систематизации и анализа сведений, относящихся к предпочтениям пользователей сети «Интернет» (далее — <strong>«Рекомендательные технологии»</strong>), на сайте <strong>чтоунастамзавтра.рф</strong> (далее — <strong>«Сайт»</strong>).</p>
+<p>1.2. <strong>Оператор Сайта:</strong> Осмольский Егор Александрович, физическое лицо, применяющее специальный налоговый режим «Налог на профессиональный доход» (самозанятый), ИНН 422193686126 (далее — <strong>«Оператор»</strong>).</p>
+<p>1.3. Правила являются <strong>неотъемлемой частью Пользовательского соглашения</strong>, опубликованного на Сайте. Используя Сайт, Пользователь подтверждает, что ознакомлен с настоящими Правилами.</p>
+<p>1.4. Правила размещены на Сайте на русском языке и доступны безвозмездно и беспрепятственно по адресу: <strong>/recommendations</strong>.</p>
+<h2 id="s2">2. ИНФОРМИРОВАНИЕ О ПРИМЕНЕНИИ РЕКОМЕНДАТЕЛЬНЫХ ТЕХНОЛОГИЙ</h2>
+<p>2.1. На Сайте применяются рекомендательные технологии. Пользователь информируется об этом при первом посещении Сайта, а также путём размещения ссылки на настоящие Правила в подвале (футере) Сайта.</p>
+<p>2.2. Рекомендательные технологии используются для формирования:</p>
+<ul>
+<li>блока <strong>«Похожие события»</strong> на карточке события;</li>
+<li><strong>умной ленты</strong> событий на главной странице (сортировка с учётом предпочтений);</li>
+<li>персональных подборок событий в личном кабинете Пользователя (при наличии).</li>
+</ul>
+<p>2.3. Пользователь вправе <strong>игнорировать рекомендации</strong> и самостоятельно выбирать события через поиск, фильтры или календарь.</p>
+<h2 id="s3">3. ВИДЫ СВЕДЕНИЙ, ИСПОЛЬЗУЕМЫХ ДЛЯ РЕКОМЕНДАЦИЙ, И ИСТОЧНИКИ ИХ ПОЛУЧЕНИЯ</h2>
+<p>3.1. Для функционирования Рекомендательных технологий используются следующие виды сведений, относящихся к предпочтениям Пользователей, и источники их получения:</p>
+<h3>3.1.1. Данные, предоставляемые Пользователем при использовании Сайта:</h3>
+<ul>
+<li>события, добавленные в <strong>«Избранное»</strong>;</li>
+<li><strong>история просмотров</strong> карточек событий;</li>
+<li><strong>категории</strong> событий, которые Пользователь просматривал или добавлял в избранное;</li>
+<li><strong>поисковые запросы</strong> (текст, введённый в строку поиска);</li>
+<li><strong>фильтры</strong>, которые применял Пользователь (категория, дата, цена, район);</li>
+<li><strong>город</strong>, выбранный Пользователем (если применимо);</li>
+<li><strong>реакции</strong> на события (например, отметка «Пойду» / «Интересно», если такая функция будет реализована).</li>
+</ul>
+<h3>3.1.2. Данные, собираемые автоматически:</h3>
+<ul>
+<li><strong>случайный идентификатор Пользователя</strong> (набор букв и цифр), присваиваемый при первом посещении или регистрации;</li>
+<li><strong>IP-адрес</strong> (в обезличенном виде, для определения региона);</li>
+<li><strong>тип устройства и браузера</strong> (user-agent);</li>
+<li><strong>дата и время</strong> посещения Сайта;</li>
+<li><strong>страницы и разделы</strong>, которые просматривает Пользователь;</li>
+<li><strong>источник перехода</strong> (если передаётся браузером).</li>
+</ul>
+<p>3.2. Сведения, указанные в п. 3.1, используются <strong>исключительно для целей</strong> <strong>формирования рекомендаций</strong> и не передаются третьим лицам для их собственных целей, за исключением случаев, предусмотренных Политикой конфиденциальности.</p>
+<h2 id="s4">4. ПРОЦЕССЫ И МЕТОДЫ СБОРА, СИСТЕМАТИЗАЦИИ И АНАЛИЗА СВЕДЕНИЙ</h2>
+<p>4.1. <strong>Сбор сведений</strong> осуществляется автоматически при взаимодействии Пользователя с Сайтом (просмотр страниц, добавление в избранное, использование поиска и фильтров) и сохраняется в обезличенном виде (с привязкой к случайному идентификатору Пользователя).</p>
+<p>4.2. <strong>Систематизация</strong> сведений включает группировку данных по категориям событий, временным периодам, географии и иным параметрам, а также приведение данных к виду, пригодному для анализа.</p>
+<p>4.3. <strong>Анализ сведений</strong> осуществляется с использованием следующих методов:</p>
+<ul>
+<li><strong>коллаборативная фильтрация</strong> — выявление схожих по поведению Пользователей и рекомендация событий, которые понравились схожим Пользователям;</li>
+<li><strong>анализ паттернов поведения</strong> — выявление закономерностей в просмотрах, избранном и поисковых запросах;</li>
+<li><strong>контентный анализ</strong> — сопоставление категорий, тегов и описаний событий с интересами Пользователя;</li>
+<li><strong>машинное обучение</strong> (в перспективе) — для повышения точности рекомендаций.</li>
+</ul>
+<p>4.4. Способы осуществления процессов и методов: сбор и анализ данных выполняются программными средствами Сайта в автоматическом режиме. Рекомендации формируются на основе накопленных данных о взаимодействиях Пользователя с Сайтом.</p>
+<h2 id="s5">5. ПРИНЦИПЫ ФОРМИРОВАНИЯ РЕКОМЕНДАЦИЙ</h2>
+<p>5.1. На основе выявленных закономерностей и паттернов предпочтений Пользователя формируются рекомендации в виде списка событий, с которыми Пользователь ещё не взаимодействовал.</p>
+<p>5.2. Рекомендации могут отображаться:</p>
+<ul>
+<li>в блоке <strong>«Похожие события»</strong> на карточке события;</li>
+<li>в <strong>умной ленте</strong> на главной странице;</li>
+<li>в <strong>личном кабинете</strong> Пользователя (в перспективе).</li>
+</ul>
+<p>5.3. Периодичность обновления рекомендаций: <strong>по мере накопления новых данных</strong> о взаимодействиях Пользователя (но не реже одного раза в сутки, если Пользователь активно пользуется Сайтом).</p>
+<p>5.4. Рекомендательные технологии <strong>не применяются</strong> для предоставления информации с нарушением законодательства РФ, а также не используются способами, нарушающими права и законные интересы граждан и организаций.</p>
+<h2 id="s6">6. ПРАВА ПОЛЬЗОВАТЕЛЯ</h2>
+<p>6.1. Пользователь вправе <strong>игнорировать рекомендации</strong> и самостоятельно выбирать события через поиск, фильтры, календарь или прямые ссылки.</p>
+<p>6.2. Пользователь вправе <strong>отключить персонализацию</strong> рекомендаций (если такая возможность предусмотрена интерфейсом Сайта) или <strong>очистить историю</strong> взаимодействий в личном кабинете.</p>
+<p>6.3. Пользователь вправе <strong>обратиться к Оператору</strong> с вопросами, связанными с применением рекомендательных технологий, по адресу электронной почты, указанному в разделе 7.</p>
+<h2 id="s7">7. КОНТАКТНЫЕ ДАННЫЕ ОПЕРАТОРА</h2>
+<p>В соответствии с требованиями законодательства Оператор сообщает:</p>
+<p>Осмольский Егор Александрович ИНН: 422193686126 Статус: самозанятый (НПД) Email для юридически значимых сообщений: chetamzavtra@ya.ru Email для общих вопросов: chetamzavtra@ya.ru Сайт: <u><a href="https://чтоунастамзавтра.рф" rel="noopener">https://чтоунастамзавтра.рф</a></u></p>
+<h2 id="s8">8. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ</h2>
+<p>8.1. Правила регулируются законодательством Российской Федерации.</p>
+<p>8.2. Оператор вправе изменять Правила. Новая редакция вступает в силу с момента публикации на Сайте. Продолжение использования Сайта после публикации новой редакции означает согласие Пользователя с изменениями.</p>
+<p>8.3. Актуальная версия Правил всегда доступна на Сайте по адресу: <strong>/recommendations</strong>.</p>
+    </article>
+  </div>
+  <footer class="site">
+    <nav><a href="/terms">Пользовательское соглашение</a><a href="/privacy">Политика конфиденциальности</a><a href="/cookies">Политика cookie</a></nav>
+    <p>Оператор: Осмольский Егор Александрович, ИНН 422193686126, самозанятый (НПД), г. Новокузнецк.</p>
+    <p>Почта для обращений: <a href="mailto:chetamzavtra@ya.ru">chetamzavtra@ya.ru</a></p>
+    <p><a href="https://чотамзавтра.рф/">чотамзавтра.рф</a> · документ опубликован на сайте, PDF-версия доступна по ссылке выше.</p>
+  </footer>
+</main>
+</body>
+</html>

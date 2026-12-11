@@ -1,14 +1,15 @@
-"""Юридические документы: скачивание по коротким адресам.
+"""Юридические документы: страницы по коротким адресам + скачивание PDF.
 
 ТЗ требует, чтобы `/terms`, `/privacy`, `/cookies` и `/recommendations`
-открывались без авторизации и вели на соответствующий документ.
-Документы — не страницы, а файлы: пользователь скачивает PDF с читаемым
-именем, поэтому отдаём их FileResponse-ом, а не статикой (StaticFiles отдал
-бы имя файла на диске).
+открывались без авторизации и содержали действующую редакцию документа.
+Поэтому по короткому адресу отдаём HTML-страницу с полным текстом (её видит
+и человек, и проверяющий), а рядом кладём исходный PDF на скачивание по
+`/legal/<slug>.pdf`.
 
-Файлы лежат в docs/legal/ и собираются `backend/build_legal_stubs.py`.
-Пока это заглушки: после публикации настоящих редакций меняются имена
-в LEGAL_DOCS, сами роуты остаются те же.
+HTML собирается из текстов в `docs/legal/src/*.md` скриптом
+`backend/build_legal_pages.py`; PDF — оригиналы документов в `docs/legal/`.
+Оба вида файлов отдаются FileResponse-ом, а не статикой: StaticFiles отдал бы
+имя файла на диске, а нам нужны читаемые имена при скачивании.
 """
 
 from __future__ import annotations
@@ -21,43 +22,42 @@ from fastapi.responses import FileResponse, RedirectResponse
 
 LEGAL_DIR = Path(__file__).resolve().parents[2] / "docs" / "legal"
 
-# slug в адресе → (файл на диске, имя при скачивании)
-LEGAL_DOCS: dict[str, tuple[str, str]] = {
-    "terms": (
-        "terms-draft.pdf",
-        "Пользовательское соглашение — чотамзавтра.рф (черновик).pdf",
-    ),
-    "privacy": (
-        "privacy-draft.pdf",
-        "Политика конфиденциальности — чотамзавтра.рф (черновик).pdf",
-    ),
-    "cookies": (
-        "cookies-draft.pdf",
-        "Политика cookie — чотамзавтра.рф (черновик).pdf",
-    ),
-    "recommendations": (
-        "recommendations-draft.pdf",
-        "Правила применения рекомендательных технологий — чотамзавтра.рф (черновик).pdf",
-    ),
+# slug в адресе → название документа (для логи/тестов; текст лежит в файле)
+LEGAL_TITLES: dict[str, str] = {
+    "terms": "Пользовательское соглашение",
+    "privacy": "Политика конфиденциальности",
+    "cookies": "Политика cookie",
+    "recommendations": "Правила применения рекомендательных технологий",
 }
 
+LEGAL_DOCS: dict[str, tuple[str, str]] = {
+    slug: (f"{slug}.html", f"{title} — чотамзавтра.рф")
+    for slug, title in LEGAL_TITLES.items()
+}
 
-def legal_document_path(slug: str) -> Path:
-    try:
-        filename = LEGAL_DOCS[slug][0]
-    except KeyError:  # pragma: no cover - защита от опечатки в вызове
-        raise HTTPException(status_code=404, detail="Document not found") from None
-    path = LEGAL_DIR / filename
+PDF_PREFIX = "legal/"
+
+
+def _file(slug: str, suffix: str) -> Path:
+    if slug not in LEGAL_DOCS:
+        raise HTTPException(status_code=404, detail="Document not found")
+    path = LEGAL_DIR / f"{slug}.{suffix}"
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Document not found")
     return path
 
 
+def legal_document(slug: str) -> FileResponse:
+    """HTML-страница документа по короткому адресу."""
+    return FileResponse(_file(slug, "html"), media_type="text/html; charset=utf-8")
+
+
 def download_legal_document(slug: str) -> FileResponse:
+    """PDF-версия: тот же документ, оригинал от заказчика."""
     return FileResponse(
-        legal_document_path(slug),
+        _file(slug, "pdf"),
         media_type="application/pdf",
-        filename=LEGAL_DOCS[slug][1],
+        filename=LEGAL_DOCS[slug][1] + ".pdf",
     )
 
 
@@ -70,9 +70,16 @@ def register_legal_routes(app: FastAPI) -> None:
     for slug in LEGAL_DOCS:
         app.add_api_route(
             f"/{slug}",
-            partial(download_legal_document, slug=slug),
+            partial(legal_document, slug=slug),
             methods=["GET"],
             name=f"legal-{slug}",
+            include_in_schema=False,
+        )
+        app.add_api_route(
+            f"/{PDF_PREFIX}{slug}.pdf",
+            partial(download_legal_document, slug=slug),
+            methods=["GET"],
+            name=f"legal-{slug}-pdf",
             include_in_schema=False,
         )
     app.add_api_route(

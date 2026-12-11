@@ -1,8 +1,9 @@
 """Юридические документы по коротким адресам.
 
 Проверяем то, что требует ТЗ и что легко сломать:
-- /terms, /privacy, /cookies, /recommendations отдают PDF без авторизации;
-- файл приходит как вложение с читаемым русским именем (а не именем на диске);
+- /terms, /privacy, /cookies, /recommendations отдают HTML-страницу без авторизации;
+- на странице лежит действующая редакция, а не заглушка;
+- PDF-версия того же документа скачивается с читаемым русским именем;
 - /offer не существует отдельным документом и редиректит на /terms (301);
 - в публичном режиме static-mount на «/» не перехватывает эти адреса.
 """
@@ -11,10 +12,14 @@ from urllib.parse import unquote
 import pytest
 from fastapi.testclient import TestClient
 
-from app.legal import LEGAL_DOCS, LEGAL_DIR
+from app.legal import LEGAL_DIR, LEGAL_TITLES
 from app.main import create_app
 
 DOC_SLUGS = ["terms", "privacy", "cookies", "recommendations"]
+
+# Слова, которых не должно быть в опубликованном документе: иначе проверяющий
+# увидит, что редакция не вступила в силу.
+PLACEHOLDER_MARKERS = ("заглушк", "черновик", "не вступил", "техническая заглушка")
 
 
 @pytest.fixture
@@ -35,13 +40,40 @@ def _download_name(response) -> str:
 
 
 def test_all_legal_documents_present_on_disk():
-    missing = [name for name, _ in LEGAL_DOCS.values() if not (LEGAL_DIR / name).is_file()]
+    missing = [
+        f"{slug}.{suffix}"
+        for slug in DOC_SLUGS
+        for suffix in ("html", "pdf")
+        if not (LEGAL_DIR / f"{slug}.{suffix}").is_file()
+    ]
     assert missing == [], f"нет файлов документов: {missing}"
 
 
 @pytest.mark.parametrize("slug", DOC_SLUGS)
-def test_document_is_downloadable_without_auth(client, slug):
+def test_document_page_is_public_html(client, slug):
     response = client.get(f"/{slug}")
+
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/html")
+    body = response.text
+    assert LEGAL_TITLES[slug] in body
+    assert "Действующая редакция" in body
+    # Полный текст, а не пара абзацев-заглушек.
+    assert len(body) > 15_000
+    assert len(body.split("<p>")) > 20
+
+
+@pytest.mark.parametrize("slug", DOC_SLUGS)
+def test_document_page_has_no_placeholder_markers(client, slug):
+    body = client.get(f"/{slug}").text.lower()
+
+    found = [marker for marker in PLACEHOLDER_MARKERS if marker in body]
+    assert found == [], f"в документе {slug} остались следы заглушки: {found}"
+
+
+@pytest.mark.parametrize("slug", DOC_SLUGS)
+def test_pdf_version_is_downloadable(client, slug):
+    response = client.get(f"/legal/{slug}.pdf")
 
     assert response.status_code == 200, response.text
     assert response.headers["content-type"] == "application/pdf"
@@ -50,14 +82,12 @@ def test_document_is_downloadable_without_auth(client, slug):
 
 
 @pytest.mark.parametrize("slug", DOC_SLUGS)
-def test_download_name_is_human_readable(client, slug):
-    response = client.get(f"/{slug}")
-    name = _download_name(response)
+def test_pdf_download_name_is_human_readable(client, slug):
+    name = _download_name(client.get(f"/legal/{slug}.pdf"))
 
     assert name.endswith(".pdf")
     assert "чотамзавтра.рф" in name
-    # Пока документы не вычитаны, имя обязано кричать, что это заглушка.
-    assert "черновик" in name.lower()
+    assert "черновик" not in name.lower()
 
 
 def test_offer_redirects_to_terms(client):
@@ -74,7 +104,12 @@ def test_public_mode_static_mount_does_not_shadow_documents(db_url):
     response = client.get("/terms")
 
     assert response.status_code == 200
-    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-type"].startswith("text/html")
+
+
+@pytest.mark.parametrize("slug", DOC_SLUGS)
+def test_unknown_document_is_404(client, slug):
+    assert client.get(f"/legal/{slug}-missing.pdf").status_code == 404
 
 
 def test_documents_are_not_exposed_in_openapi(client):
