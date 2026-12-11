@@ -1,5 +1,6 @@
 import os
 from datetime import date, datetime, time, timedelta
+from datetime import date as dt_date, time as dt_time
 from pathlib import Path
 from typing import Optional
 
@@ -591,8 +592,12 @@ def create_app(
         title: str | None = Field(default=None, min_length=3, max_length=160)
         slug: str | None = Field(default=None, min_length=3, max_length=180, pattern=r"^[a-z0-9-]+$")
         category: str | None = Field(default=None, min_length=2, max_length=80)
-        date: Optional[date] = None
-        time: Optional[time] = None
+        # Имена полей совпадают с именами типов (date/time): если писать
+        # Optional[date], pydantic разрешает аннотацию по namespace класса,
+        # где date уже равен None, и поле превращается в «только null».
+        # Поэтому типы здесь через алиасы dt_date/dt_time.
+        date: Optional[dt_date] = None
+        time: Optional[dt_time] = None
         venue: str | None = Field(default=None, min_length=2, max_length=180)
         price: str | None = Field(default=None, min_length=1, max_length=80)
 

@@ -227,7 +227,15 @@
     .poster-2 { background: linear-gradient(135deg, #192c63, #7f9ed8 52%, #dfedf9); }
     .poster-3 { background: linear-gradient(135deg, #226c69, #c1e0b8 50%, #f3d26a); }
     .poster-4 { background: linear-gradient(135deg, #262038, #a35b99 50%, #f1b3bd); }
-    .poster-title { position: relative; z-index: 1; font: 800 22px/1.02 var(--font-heading); max-width: 190px; }
+    /* Тень под заголовком: баннер может быть светлым (фото или заливка),
+       без неё белый текст сливается с фоном. Двойная тень — контур вблизи
+       плюс мягкое размытие вокруг букв. */
+    .poster-title {
+      position: relative; z-index: 1;
+      font: 800 22px/1.06 var(--font-heading);
+      max-width: 190px;
+      text-shadow: 0 1px 3px rgba(11,26,51,.85), 0 2px 12px rgba(11,26,51,.65);
+    }
     .date-pill { position: absolute; z-index: 2; top: 13px; left: 13px; background: var(--pill-bg); color: var(--pill-ink); border-radius: 9px; padding: 7px 9px; font-size: 11px; font-weight: 800; text-align: center; line-height: 1.15; }
     .heart { position: absolute; z-index: 2; top: 12px; right: 12px; border: 0; background: rgba(255,255,255,.9); color: var(--pill-ink); width: 34px; height: 34px; border-radius: 50%; font-size: 17px; }
     .heart.fav { background: var(--fav); color: #fff; }
@@ -1696,7 +1704,7 @@
         const data = await response.json().catch(() => ({}));
         if (response.status === 401) { toast('Нужно войти, чтобы добавлять события'); showScreen('auth'); return; }
         if (response.status === 403) { toast('Недостаточно прав: требуется роль организатора или админа'); return; }
-        if (!response.ok) throw new Error(data.detail || 'Не удалось сохранить событие');
+        if (!response.ok) throw new Error(apiErrorMessage(data, 'Не удалось сохранить событие'));
         resetCaptcha('event-captcha');
         toast((isEdit || isModEdit) ? 'Изменения сохранены' : `Событие отправлено на модерацию: ${data.title}`);
         // Баннер «заявка одобрена» висит до первого события: как только оно
@@ -1732,7 +1740,7 @@
         if (resp.status === 401) { clearSession(); showScreen('auth'); return; }
         if (!resp.ok) {
           const data = await resp.json().catch(() => ({}));
-          throw new Error(data.detail || 'Не удалось удалить событие');
+          throw new Error(apiErrorMessage(data, 'Не удалось удалить событие'));
         }
         toast('Событие удалено');
         await loadMyEvents();
@@ -1912,7 +1920,7 @@
           headers: {'X-Auth-Token': `${access}`},
         });
         const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось отправить письмо');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось отправить письмо'));
         if (data.status === 'already') {
           toast('Адрес уже подтверждён');
           await refreshProfile();
@@ -2381,7 +2389,7 @@
         const resp = await fetch(`${API_BASE}/me/notifications`, { headers: {'X-Auth-Token': `${getAccessToken()}`} });
         if (resp.status === 401) { clearSession(); showScreen('auth'); return; }
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось загрузить уведомления');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось загрузить уведомления'));
         notificationsCache = data.items;
         renderNotifications();
         updateNotifBadge();
@@ -2452,7 +2460,7 @@
         const resp = await fetch(`${API_BASE}/me/events`, { headers: {'X-Auth-Token': `${token}`} });
         if (resp.status === 401) { clearSession(); showScreen('auth'); return; }
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось загрузить события');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось загрузить события'));
         myEventsCache = data.items;
         if (!data.items.length) { list.innerHTML = '<div class="my-events-empty">Пока нет событий…</div>'; return; }
         list.innerHTML = data.items.map(e => `
@@ -2480,7 +2488,7 @@
           headers: {'X-Auth-Token': `${getAccessToken()}`},
         });
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось выполнить действие');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось выполнить действие'));
         toast(action === 'publish' ? 'Событие опубликовано' : (action === 'resubmit' ? 'Отправлено на повторную проверку' : 'Событие снято с публикации'));
         await loadMyEvents();
       } catch (error) {
@@ -2504,7 +2512,7 @@
         const resp = await fetch(`${API_BASE}/moderation/events?status=${moderationStatus}`, { headers: {'X-Auth-Token': `${token}`} });
         if (resp.status === 403) { toast('Недостаточно прав: нужна роль модератора или админа'); return; }
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось загрузить очередь');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось загрузить очередь'));
         moderationEvents = data.items;
         if (selectedModId && !moderationEvents.some(e => e.event_id === selectedModId)) selectedModId = null;
         renderModQueue();
@@ -2569,7 +2577,7 @@
           body: JSON.stringify(decision === 'reject' ? {decision, reason} : {decision}),
         });
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось обработать событие');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось обработать событие'));
         toast(decision === 'approve' ? 'Событие опубликовано' : 'Событие отклонено');
         await loadModerationQueue();
       } catch (error) {
@@ -2588,7 +2596,7 @@
           body: JSON.stringify({reason}),
         });
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось снять с публикации');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось снять с публикации'));
         toast('Событие снято с публикации и возвращено организатору');
         await loadModerationQueue();
       } catch (error) {
@@ -2606,7 +2614,7 @@
         });
         if (!resp.ok) {
           const data = await resp.json().catch(() => ({}));
-          throw new Error(data.detail || 'Не удалось удалить событие');
+          throw new Error(apiErrorMessage(data, 'Не удалось удалить событие'));
         }
         toast('Событие удалено');
         await loadModerationQueue();
@@ -2652,7 +2660,7 @@
         const resp = await fetch(`${API_BASE}/admin/users`, { headers: {'X-Auth-Token': `${token}`} });
         if (resp.status === 403) { toast('Недостаточно прав: нужна роль админа'); return; }
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось загрузить пользователей');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось загрузить пользователей'));
         renderAdminUsers(data.items);
       } catch (error) {
         toast(error.message);
@@ -2685,7 +2693,7 @@
           body: JSON.stringify({role}),
         });
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось изменить роль');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось изменить роль'));
         toast(`Роль изменена: ${data.full_name || data.email} → ${data.role}`);
       } catch (error) {
         toast(error.message);
@@ -2879,7 +2887,7 @@
           return;
         }
         const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось загрузить заявки');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось загрузить заявки'));
         renderOrganizerApps(data.items || []);
       } catch (error) {
         if (list) list.innerHTML = '<div class="my-events-empty">Не удалось загрузить заявки.</div>';
@@ -2989,7 +2997,7 @@
           return;
         }
         const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось загрузить журнал');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось загрузить журнал'));
         renderModerationLog(data.items || [], data.total);
       } catch (error) {
         list.innerHTML = '<div class="my-events-empty">Не удалось загрузить журнал.</div>';
@@ -3417,7 +3425,7 @@
           body: JSON.stringify({handoff}),
         });
         const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) throw new Error(data.detail || 'Не удалось завершить вход. Попробуйте ещё раз.');
+        if (!resp.ok) throw new Error(apiErrorMessage(data, 'Не удалось завершить вход. Попробуйте ещё раз.'));
         const meResp = await fetch(`${API_BASE}/auth/me`, {
           headers: {'X-Auth-Token': `${data.access_token}`},
         });
@@ -3721,6 +3729,24 @@
       el.classList.add('show');
       clearTimeout(window.toastTimer);
       window.toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // FastAPI на 422 отдаёт detail массивом объектов {loc, msg, type}. Если
+    // положить его в Error/toast как есть, пользователь увидит "[object Object]".
+    // Разворачиваем в читаемую строку вида "date: Input should be a valid date".
+    function apiErrorMessage(data, fallback) {
+      const detail = data && data.detail;
+      if (typeof detail === 'string' && detail.trim()) return detail;
+      if (Array.isArray(detail)) {
+        const parts = detail.map((item) => {
+          if (typeof item === 'string') return item;
+          if (!item || typeof item !== 'object') return '';
+          const loc = Array.isArray(item.loc) ? item.loc.filter((p) => p !== 'body') : [];
+          return [loc.join('.'), item.msg].filter(Boolean).join(': ');
+        }).filter(Boolean);
+        if (parts.length) return parts.join('; ');
+      }
+      return fallback || 'Ошибка запроса';
     }
 
     // ---- Юридические документы: футер и cookie-баннер ----
